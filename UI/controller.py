@@ -59,5 +59,32 @@ class Controller:
         self._view.page.update()
 
     """Implementare la parte di ricerca del cammino minimo"""
-    # TODO
+    def handle_cammino_minimo(self, e):
+        try:
+            soglia = float(self._view.txt_soglia.value)
+        except ValueError:
+            self._view.show_alert("Inserisci un numero valido per la soglia.")
+            return
+
+        min_p, max_p = self._model.get_edges_weight_min_max()
+        if min_p is None:
+            self._view.show_alert("Crea prima il grafo.")
+            return
+        if soglia < min_p or soglia > max_p:
+            self._view.show_alert(f"Soglia fuori range ({min_p:.2f}-{max_p:.2f})")
+            return
+
+        percorso= self._model.cerca_cammino_minimo_ricorsione(soglia)
+        self._view.lista_visualizzazione_3.controls.clear()
+        if not percorso:
+            self._view.lista_visualizzazione_3.controls.append(ft.Text("Nessun cammino valido trovato"))
+        else:
+            self._view.lista_visualizzazione_3.controls.append(ft.Text(f"Cammino minimo:"))
+            for i in range (len(percorso) - 1):
+                u= percorso[i]
+                v= percorso[i+1]
+                peso= self._model.G[u][v]['weight']
+                self._view.lista_visualizzazione_3.controls.append(ft.Text(f"{u} --> {v} [peso: {peso:.2f}]"))
+
+        self._view.page.update()
 
